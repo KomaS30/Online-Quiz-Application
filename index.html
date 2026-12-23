@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizCraft — Interactive Online Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">Q</span>
+        <div>
+          <span class="brand-name">QuizCraft</span>
+          <span class="brand-tagline">Interactive Knowledge Challenge</span>
+        </div>
+      </div>
+      <div class="header-meta" id="header-meta">
+        <span class="pill" id="best-score-pill" title="Your highest score in this browser">
+          Best: <strong id="best-score-value">—</strong>
+        </span>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- STEP 1: Start / Setup Screen -->
+      <section class="card screen active" id="start-screen" aria-labelledby="start-title">
+        <div class="hero-copy">
+          <span class="eyebrow">Online Quiz Application</span>
+          <h1 id="start-title">Test your skills with instant scoring &amp; feedback.</h1>
+          <p class="subtitle">
+            Pick a topic and question count below. Each question is timed, scored automatically,
+            and followed by a full answer review.
+          </p>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-group">
+            <label class="setup-label" for="category-select">Topic</label>
+            <div class="chip-group" id="category-chips" role="radiogroup" aria-label="Quiz Topic">
+              <!-- Populated dynamically from questions.js -->
+            </div>
+          </div>
+
+          <div class="setup-row">
+            <div class="setup-group">
+              <label class="setup-label" for="count-select">Questions</label>
+              <div class="segmented" id="count-segmented" role="radiogroup" aria-label="Number of questions">
+                <button type="button" class="seg-btn active" data-count="5" aria-checked="true">5</button>
+                <button type="button" class="seg-btn" data-count="10" aria-checked="false">10</button>
+                <button type="button" class="seg-btn" data-count="15" aria-checked="false">All</button>
+              </div>
+            </div>
+
+            <div class="setup-group">
+              <label class="setup-label" for="timer-toggle">Question Timer</label>
+              <div class="segmented" id="timer-segmented" role="radiogroup" aria-label="Seconds per question">
+                <button type="button" class="seg-btn" data-seconds="0" aria-checked="false">Off</button>
+                <button type="button" class="seg-btn active" data-seconds="20" aria-checked="true">20s</button>
+                <button type="button" class="seg-btn" data-seconds="30" aria-checked="false">30s</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button type="button" class="btn btn-primary btn-lg" id="start-btn">
+            Start Quiz
+            <span aria-hidden="true">→</span>
+          </button>
+          <p class="hint-text">Tip: Use keys <kbd>1</kbd>–<kbd>4</kbd> to answer and <kbd>Enter</kbd> for next.</p>
+        </div>
+      </section>
+
+      <!-- STEP 2: Active Quiz Screen -->
+      <section class="card screen" id="quiz-screen" aria-labelledby="question-text" hidden>
+        <div class="quiz-topbar">
+          <div class="quiz-progress-info">
+            <span class="question-counter" id="question-counter">Question 1 of 5</span>
+            <span class="category-tag" id="question-category">JavaScript</span>
+          </div>
+
+          <div class="quiz-live-stats">
+            <span class="live-score" id="live-score">Score: 0</span>
+            <div class="timer-pill" id="timer-pill" aria-live="polite">
+              <span class="timer-dot" aria-hidden="true"></span>
+              <span id="timer-text">20s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="question-body">
+          <h2 class="question-text" id="question-text">Loading question...</h2>
+          <div class="options-list" id="options-list" role="radiogroup" aria-labelledby="question-text">
+            <!-- Options injected dynamically -->
+          </div>
+        </div>
+
+        <div class="feedback-banner" id="feedback-banner" hidden aria-live="polite">
+          <div class="feedback-status" id="feedback-status"></div>
+          <p class="feedback-explanation" id="feedback-explanation"></p>
+        </div>
+
+        <div class="quiz-footer">
+          <button type="button" class="btn btn-ghost" id="quit-btn">Quit</button>
+          <button type="button" class="btn btn-primary" id="next-btn" disabled>
+            Next Question
+          </button>
+        </div>
+      </section>
+
+      <!-- STEP 3: Result Summary Screen -->
+      <section class="card screen" id="result-screen" aria-labelledby="result-title" hidden>
+        <div class="result-hero">
+          <div class="score-ring" id="score-ring" style="--pct: 0">
+            <div class="score-ring-inner">
+              <span class="score-percent" id="result-percent">0%</span>
+              <span class="score-fraction" id="result-fraction">0 / 0</span>
+            </div>
+          </div>
+
+          <div class="result-summary-copy">
+            <span class="grade-badge" id="grade-badge">Completed</span>
+            <h2 id="result-title">Quiz Complete!</h2>
+            <p class="result-message" id="result-message"></p>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Correct</span>
+            <span class="stat-value text-success" id="stat-correct">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Incorrect</span>
+            <span class="stat-value text-danger" id="stat-wrong">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Time Taken</span>
+            <span class="stat-value" id="stat-time">0s</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Accuracy</span>
+            <span class="stat-value" id="stat-accuracy">0%</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button type="button" class="btn btn-primary" id="retry-btn">Play Again</button>
+          <button type="button" class="btn btn-secondary" id="change-topic-btn">Change Topic</button>
+          <button type="button" class="btn btn-ghost" id="toggle-review-btn" aria-expanded="false">
+            Review Answers
+          </button>
+        </div>
+
+        <div class="review-panel" id="review-panel" hidden>
+          <h3 class="review-heading">Answer Review</h3>
+          <div class="review-list" id="review-list">
+            <!-- Review items injected dynamically -->
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
